@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WELCOMANI · 176×18 LED Welcome Light Studio</title>
+<style>
+  :root{
+    --bg:#0a0b0d;--panel:rgba(28,28,32,0.72);--panel-solid:#161719;--stroke:rgba(255,255,255,0.10);
+    --txt:#f2f3f5;--txt-dim:#9a9da3;--accent:#0A84FF;--accent-warm:#FF9F0A;--good:#30D158;--radius:16px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",system-ui,"Apple SD Gothic Neo","Pretendard",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(10,132,255,0.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,159,10,0.07),transparent 55%),var(--bg);
+    color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased;letter-spacing:-0.01em;}
+  .wrap{max-width:1200px;margin:0 auto;padding:26px 20px 90px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#5E5CE6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;box-shadow:0 6px 22px rgba(10,132,255,.45)}
+  .brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:0.02em}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--txt-dim)}
+  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--stroke);padding:5px;border-radius:14px;backdrop-filter:blur(20px)}
+  .tab{border:0;background:transparent;color:var(--txt-dim);font:inherit;font-size:13.5px;font-weight:600;padding:8px 16px;border-radius:10px;cursor:pointer;transition:.18s}
+  .tab.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.4)}
+  .stage{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);padding:18px;backdrop-filter:blur(20px);margin-bottom:18px}
+  .lbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-dim);margin:0 0 8px}
+  .ledframe{background:#000;border-radius:10px;padding:10px;border:1px solid rgba(255,255,255,.07);overflow:auto}
+  .gridframe{background:#141416;border-radius:10px;padding:10px;border:1px solid rgba(255,255,255,.07);overflow:auto}
+  #ledView{display:block;image-rendering:pixelated;width:100%;height:auto;cursor:crosshair;border-radius:4px}
+  #gridView{display:block;width:100%;height:auto;border-radius:4px}
+  .blockrow{display:flex;gap:18px;align-items:flex-end;margin-top:16px;flex-wrap:wrap}
+  .input-mini{width:300px;max-width:42vw}
+  .input-mini video{width:100%;border-radius:9px;background:#000;display:block;aspect-ratio:16/9;object-fit:cover}
+  .meta{font-size:11px;color:var(--txt-dim);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.input-mini{max-width:100%;width:100%}}
+  .card{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);padding:18px;backdrop-filter:blur(20px)}
+  .card h3{margin:0 0 14px;font-size:14px;font-weight:700}
+  .ctl{margin-bottom:14px}.ctl:last-child{margin-bottom:0}
+  .ctl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px;color:var(--txt)}
+  .ctl label span{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:600}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:3px;background:rgba(255,255,255,.16);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+  select,input[type=text],input[type=number]{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--txt);font:inherit;font-size:13px;padding:9px 11px;border-radius:10px;outline:none}
+  select:focus,input:focus{border-color:var(--accent)}
+  .seg{display:flex;gap:5px;background:rgba(255,255,255,.05);padding:4px;border-radius:11px;flex-wrap:wrap}
+  .seg button{flex:1;border:0;background:transparent;color:var(--txt-dim);font:inherit;font-size:12.5px;font-weight:600;padding:7px;border-radius:8px;cursor:pointer;transition:.15s}
+  .seg button.on{background:#fff;color:#000}
+  .btn{border:0;border-radius:11px;font:inherit;font-size:13.5px;font-weight:600;padding:11px 16px;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{filter:brightness(1.1)}
+  .btn.ghost{background:rgba(255,255,255,.08);color:var(--txt)}.btn.ghost:hover{background:rgba(255,255,255,.14)}
+  .btn.warm{background:var(--accent-warm);color:#1a1200}
+  .btn.danger{background:rgba(255,69,58,.18);color:#FF6961}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .drop{border:1.5px dashed rgba(255,255,255,.18);border-radius:12px;padding:22px;text-align:center;color:var(--txt-dim);font-size:13px;cursor:pointer;transition:.15s}
+  .drop:hover{border-color:var(--accent);color:var(--txt)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .chip{background:rgba(255,255,255,.07);border:1px solid var(--stroke);border-radius:20px;padding:6px 13px;font-size:12.5px;cursor:pointer;transition:.15s;color:var(--txt)}
+  .chip:hover{background:var(--accent);color:#fff;border-color:transparent}
+  .fontlist{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto;margin-top:4px}
+  .fontitem{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:10px;padding:8px 12px;cursor:pointer;transition:.12s}
+  .fontitem:hover{background:rgba(255,255,255,.1)}
+  .fontitem.sel{border-color:var(--accent);background:rgba(10,132,255,.14)}
+  .fontitem .name{font-size:11px;color:var(--txt-dim);font-family:var(--font);white-space:nowrap}
+  .fontitem .sample{font-size:17px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .hide{display:none!important}
+  .hint{font-size:11.5px;color:var(--txt-dim);line-height:1.55;margin-top:4px}
+  .rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#FF453A;margin-right:6px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--panel-solid);border:1px solid var(--stroke);padding:12px 20px;border-radius:12px;font-size:13px;transition:.25s;pointer-events:none;z-index:50;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">W</div>
+      <div><h1>WELCOMANI</h1><p>176 × 18 LED Welcome Light Studio</p></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-mode="video">영상 변환</button>
+      <button class="tab" data-mode="draw">그리기 · 텍스트</button>
+      <button class="tab" data-mode="anim">프롬프트 애니메이션</button>
+    </div>
+  </header>
+
+  <!-- STAGE : OUTPUT 우선(크게), INPUT은 작게 -->
+  <div class="stage">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <p class="lbl" id="ledLabel">LED OUTPUT · 176 × 18</p>
+      <select id="gridH" style="width:auto;padding:5px 8px;font-size:12px">
+        <option value="18" selected>세로 18px</option>
+        <option value="16">세로 16px</option>
+      </select>
+    </div>
+    <div class="ledframe"><canvas id="ledView" width="1232" height="126"></canvas></div>
+
+    <p class="lbl" style="margin-top:16px">GRID PREVIEW · 제품 적용 미리보기 (픽셀 간격 + 중심선)</p>
+    <div class="gridframe"><canvas id="gridView" width="1232" height="180"></canvas></div>
+
+    <div class="blockrow">
+      <div class="input-mini" id="srcBox">
+        <p class="lbl">INPUT (원본)</p>
+        <video id="vid" muted loop playsinline></video>
+      </div>
+      <div class="meta">
+        <span id="metaMode">모드: 영상 변환</span>
+        <span id="metaFps">—</span>
+        <span id="metaLevels">레벨: 8</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VIDEO ===== -->
+  <div id="panel-video" class="grid">
+    <div class="card">
+      <h3>1 · 영상 불러오기</h3>
+      <div class="drop" id="drop">영상 파일을 끌어다 놓거나 클릭<br><span class="hint">mp4 / webm / mov</span></div>
+      <input type="file" id="file" accept="video/*" class="hide">
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost" id="playBtn" disabled>▶ 재생</button>
+        <button class="btn ghost" id="pauseBtn" disabled>⏸ 정지</button>
+      </div>
+      <div class="ctl" style="margin-top:14px">
+        <label>맞춤 방식</label>
+        <div class="seg" id="fitSeg">
+          <button data-fit="cover" class="on">채움(crop)</button>
+          <button data-fit="stretch">늘이기</button>
+          <button data-fit="contain">레터박스</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>세로 위치 <span id="voffV">50%</span></label>
+        <input type="range" id="voff" min="0" max="100" value="50">
+        <div class="hint">정지 상태에서도 슬라이더 조정이 실시간 반영됨</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2 · 톤 변환 <span class="hint" style="font-weight:400">— 출력은 흑백</span></h3>
+      <div class="ctl"><label>밝기 <span id="briV">0</span></label><input type="range" id="bri" min="-100" max="100" value="0"></div>
+      <div class="ctl"><label>대비 · 중간톤 압축 <span id="conV">1.0</span></label><input type="range" id="con" min="10" max="400" value="100">
+        <div class="hint">↑ 올릴수록 중간톤이 사라지고 형상이 단순해짐 (핵심)</div></div>
+      <div class="ctl"><label>감마 <span id="gamV">1.0</span></label><input type="range" id="gam" min="20" max="300" value="100"></div>
+      <div class="ctl"><label>샤픈(외곽) <span id="shpV">0</span></label><input type="range" id="shp" min="0" max="100" value="0"></div>
+      <div class="ctl"><label style="margin-bottom:9px">반전</label>
+        <div class="seg" id="invSeg" style="max-width:160px"><button data-inv="0" class="on">정상</button><button data-inv="1">반전</button></div></div>
+    </div>
+
+    <div class="card">
+      <h3>3 · 양자화 (LED 단계)</h3>
+      <div class="ctl"><label>방식</label>
+        <select id="quant">
+          <option value="smooth">부드럽게 (256단계)</option>
+          <option value="levels" selected>레벨 압축 (계단식)</option>
+          <option value="threshold">임계값 (순수 흑백 1bit)</option>
+          <option value="bayer">베이어 디더링</option>
+          <option value="floyd">플로이드-스타인버그 디더</option>
+        </select></div>
+      <div class="ctl" id="levelsCtl"><label>레벨 수 <span id="lvlV">8</span></label><input type="range" id="lvl" min="2" max="32" value="8"></div>
+      <div class="ctl hide" id="threshCtl"><label>임계값 <span id="thV">50%</span></label><input type="range" id="th" min="0" max="100" value="50"></div>
+      <div class="ctl"><label style="margin-bottom:9px">LED OUTPUT 렌더</label>
+        <div class="seg" id="dotSeg" style="max-width:280px"><button data-dot="0" class="on">플랫</button><button data-dot="1">그리드</button><button data-dot="2">도트</button></div></div>
+    </div>
+
+    <div class="card">
+      <h3>4 · 내보내기</h3>
+      <div class="ctl"><label>출력 배율 <span id="scaleV">7×</span></label><input type="range" id="scale" min="3" max="12" value="7"></div>
+      <div class="ctl"><label>시퀀스 fps <span id="fpsV">24</span></label><input type="range" id="fps" min="12" max="30" value="24"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="recBtn" disabled>⤓ 전체 1회 MP4 내보내기</button>
+        <button class="btn warm" id="seqVidBtn" disabled>PNG 시퀀스 (ZIP)</button>
+      </div>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn ghost" id="snapBtn">PNG 스냅샷</button>
+        <button class="btn ghost" id="jsonBtn">현재 프레임 JSON</button>
+      </div>
+      <div class="hint" style="margin-top:12px">MP4는 영상을 처음→끝 1회 재생하며 자동 녹화·저장돼. <b>AE / 프리미어</b>는 무손실 <b>PNG 시퀀스</b> 권장.</div>
+    </div>
+  </div>
+
+  <!-- ===== DRAW ===== -->
+  <div id="panel-draw" class="grid hide">
+    <div class="card">
+      <h3>브러쉬</h3>
+      <div class="ctl"><label>밝기(흑백) <span id="brushV">255</span></label><input type="range" id="brushVal" min="0" max="255" value="255">
+        <div class="hint">0=검정(꺼짐), 255=흰색(최대 밝기)</div></div>
+      <div class="ctl"><label>브러쉬 크기 <span id="brushSzV">1</span></label><input type="range" id="brushSz" min="1" max="6" value="1"></div>
+      <div class="ctl"><label style="margin-bottom:9px">도구</label>
+        <div class="seg" id="toolSeg"><button data-tool="pen" class="on">펜</button><button data-tool="erase">지우개</button></div></div>
+      <div class="btnrow"><button class="btn danger" id="clearBtn">전체 지우기</button></div>
+    </div>
+
+    <div class="card">
+      <h3>텍스트 (A–Z, 0–9)</h3>
+      <div class="ctl"><input type="text" id="txtIn" placeholder="WELCOME" maxlength="60" value="WELCOME"></div>
+      <div class="ctl">
+        <label style="margin-bottom:6px">폰트 (탭에서 미리보기 후 선택)</label>
+        <div class="fontlist" id="fontList"></div>
+      </div>
+      <div class="ctl"><label>글자 크기 <span id="txtSzV">14</span></label><input type="range" id="txtSz" min="6" max="18" value="14"></div>
+      <div class="ctl"><label>가로 위치 <span id="txtXV">88</span></label><input type="range" id="txtX" min="0" max="176" value="88"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="txtRender">그리드에 표시</button>
+        <button class="btn warm" id="txtScroll">스크롤 ▶</button>
+        <button class="btn ghost" id="txtStop">정지</button>
+      </div>
+      <div class="ctl" style="margin-top:14px"><label>스크롤 속도 <span id="scrSpV">2</span></label><input type="range" id="scrSp" min="1" max="8" value="2"></div>
+    </div>
+
+    <div class="card" style="grid-column:1/-1">
+      <h3>내보내기</h3>
+      <div class="btnrow">
+        <button class="btn primary" id="recBtn2">⤓ MP4 내보내기 (5초)</button>
+        <button class="btn ghost" id="snapBtn2">PNG 스냅샷</button>
+        <button class="btn ghost" id="jsonBtn2">현재 프레임 JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ANIM ===== -->
+  <div id="panel-anim" class="grid hide">
+    <div class="card" style="grid-column:1/-1">
+      <h3>프롬프트로 웰컴 애니메이션 만들기</h3>
+      <div class="ctl"><input type="text" id="promptIn" placeholder='예: 빠르게 좌우로 퍼지는 폭죽 / 위에서 떨어지는 비 / 텍스트 "HELLO"' value="좌우로 퍼지는 폭죽"></div>
+      <div class="chips" id="presetChips"></div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary" id="genBtn">▶ 생성 / 재생</button>
+        <button class="btn ghost" id="animStop">정지</button>
+      </div>
+      <div class="hint" id="animDesc" style="margin-top:10px"></div>
+      <div class="hint">자유롭게 적어도 돼 — 키워드(폭죽·비·하트·나선·체커·플라즈마·화살표 등)를 인식하고, 모르는 문장이면 그 문장을 시드로 매번 다른 패턴을 생성해. 빠르게/느리게·촘촘하게/드문드문·왼쪽/오른쪽 같은 수식어도 반영. 따옴표 안 영문은 스크롤 텍스트로 표현.</div>
+    </div>
+
+    <div class="card">
+      <h3>파라미터</h3>
+      <div class="ctl"><label>속도 <span id="aSpV">1.0</span></label><input type="range" id="aSp" min="20" max="300" value="100"></div>
+      <div class="ctl"><label>밀도 / 강도 <span id="aDnV">1.0</span></label><input type="range" id="aDn" min="20" max="300" value="100"></div>
+      <div class="ctl"><label>밝기 <span id="aBrV">0.9</span></label><input type="range" id="aBr" min="20" max="100" value="90"></div>
+    </div>
+
+    <div class="card">
+      <h3>내보내기</h3>
+      <div class="btnrow">
+        <button class="btn primary" id="recBtn3">⤓ MP4 내보내기</button>
+        <button class="btn warm" id="seqPngBtn">PNG 시퀀스 (ZIP)</button>
+        <button class="btn ghost" id="seqBtn">데이터 JSON</button>
+        <button class="btn ghost" id="snapBtn3">PNG 스냅샷</button>
+      </div>
+      <div class="ctl" style="margin-top:14px"><label>길이 <span id="seqLenV">3s</span> @ 30fps</label><input type="range" id="seqLen" min="1" max="8" value="3"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+//================= core =================
+const W=176; let H=18;
+const buf=document.createElement('canvas'); buf.width=W; buf.height=H;
+const bctx=buf.getContext('2d',{willReadFrequently:true});
+const tmp=document.createElement('canvas'); tmp.width=W; tmp.height=H;
+const tctx=tmp.getContext('2d',{willReadFrequently:true});
+const view=document.getElementById('ledView'); const vctx=view.getContext('2d');
+const gview=document.getElementById('gridView'); const gctx=gview.getContext('2d');
+const vid=document.getElementById('vid');
+let mode='video', scale=7, dotMode=0, capturing=false;
+let drawState=new Float32Array(W*H);
+let gridPad={x:6,y:14};
+const S={fit:'cover',voff:50,bri:0,con:1,gam:1,shp:0,inv:0,quant:'levels',levels:8,thresh:0.5};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);};
+
+function resizeView(){
+  view.width=W*scale; view.height=H*scale; vctx.imageSmoothingEnabled=false;
+  const gs=scale; gridPad={x:Math.round(gs*0.5),y:Math.round(gs*1.6)};
+  gview.width=W*gs+gridPad.x*2; gview.height=H*gs+gridPad.y*2;
+}
+resizeView();
+
+//================= tone =================
+function toneCurve(v){v+=S.bri/100;v=(v-0.5)*S.con+0.5;v=v<0?0:v>1?1:v;v=Math.pow(v,1/S.gam);if(S.inv)v=1-v;return v<0?0:v>1?1:v;}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+0.5)/16);
+
+function quantizeAndDraw(gray){
+  const out=new Float32Array(W*H); const L=S.levels;
+  if(S.quant==='floyd'){
+    const g=Float32Array.from(gray);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;const old=g[i];
+      const q=L<=2?(old>=0.5?1:0):Math.round(old*(L-1))/(L-1);out[i]=q;const e=old-q;
+      const ps=(xx,yy,f)=>{if(xx>=0&&xx<W&&yy>=0&&yy<H)g[yy*W+xx]+=e*f;};
+      ps(x+1,y,7/16);ps(x-1,y+1,3/16);ps(x,y+1,5/16);ps(x+1,y+1,1/16);}
+  }else{
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let v=gray[i];
+      if(S.quant==='smooth')out[i]=v;
+      else if(S.quant==='levels')out[i]=Math.round(v*(L-1))/(L-1);
+      else if(S.quant==='threshold')out[i]=v>=S.thresh?1:0;
+      else if(S.quant==='bayer'){const t=BAYER[(y%4)*4+(x%4)];
+        if(L<=2)out[i]=v>t?1:0;else{out[i]=Math.floor(v*(L-1)+(t-0.5))/(L-1);out[i]=out[i]<0?0:out[i]>1?1:out[i];}}}
+  }
+  const img=bctx.createImageData(W,H);
+  for(let i=0;i<W*H;i++){const c=Math.round(out[i]*255);img.data[i*4]=c;img.data[i*4+1]=c;img.data[i*4+2]=c;img.data[i*4+3]=255;}
+  bctx.putImageData(img,0,0); renderView(); return out;
+}
+
+//================= render both views =================
+function renderView(){
+  vctx.imageSmoothingEnabled=false; vctx.clearRect(0,0,view.width,view.height);
+  const d=bctx.getImageData(0,0,W,H).data;
+  if(dotMode===1){vctx.fillStyle='#000';vctx.fillRect(0,0,view.width,view.height);
+    const gap=Math.max(1,Math.round(scale*0.14)),cell=scale-gap;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=d[(y*W+x)*4];vctx.fillStyle='rgb('+c+','+c+','+c+')';vctx.fillRect(x*scale+gap/2,y*scale+gap/2,cell,cell);}}
+  else if(dotMode===2){vctx.fillStyle='#000';vctx.fillRect(0,0,view.width,view.height);const r=Math.max(1,scale*0.4);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=d[(y*W+x)*4];if(c<4)continue;vctx.beginPath();vctx.fillStyle='rgb('+c+','+c+','+c+')';vctx.arc(x*scale+scale/2,y*scale+scale/2,r,0,Math.PI*2);vctx.fill();}}
+  else vctx.drawImage(buf,0,0,view.width,view.height);
+  renderGridView(d);
+}
+function renderGridView(d){
+  d=d||bctx.getImageData(0,0,W,H).data; const gs=scale,px=gridPad.x,py=gridPad.y;
+  gctx.imageSmoothingEnabled=false; gctx.fillStyle='#141416'; gctx.fillRect(0,0,gview.width,gview.height);
+  const gap=Math.max(1,Math.round(gs*0.18)),cell=gs-gap;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    gctx.fillStyle='rgba(255,255,255,0.045)'; gctx.fillRect(px+x*gs,py+y*gs,gs-1,gs-1);
+    const c=d[(y*W+x)*4]; if(c>3){gctx.fillStyle='rgb('+c+','+c+','+c+')';gctx.fillRect(px+x*gs+gap/2,py+y*gs+gap/2,cell,cell);}}
+  // 중심 십자선 (캔버스 전체로 연장)
+  gctx.strokeStyle='rgba(210,212,222,0.55)'; gctx.lineWidth=1;
+  const ccx=Math.round(px+W*gs/2)+0.5, ccy=Math.round(py+H*gs/2)+0.5;
+  gctx.beginPath(); gctx.moveTo(ccx,0); gctx.lineTo(ccx,gview.height); gctx.moveTo(0,ccy); gctx.lineTo(gview.width,ccy); gctx.stroke();
+}
+
+//================= video =================
+function drawFitted(){
+  tctx.clearRect(0,0,W,H); tctx.fillStyle='#000'; tctx.fillRect(0,0,W,H);
+  const vw=vid.videoWidth,vh=vid.videoHeight; if(!vw)return false;
+  tctx.imageSmoothingEnabled=true; tctx.imageSmoothingQuality='high';
+  if(S.fit==='stretch')tctx.drawImage(vid,0,0,W,H);
+  else{const s=S.fit==='cover'?Math.max(W/vw,H/vh):Math.min(W/vw,H/vh);const dw=vw*s,dh=vh*s;tctx.drawImage(vid,(W-dw)/2,(H-dh)*(S.voff/100),dw,dh);}
+  return true;
+}
+function processVideoFrame(){
+  if(!drawFitted())return; let d=tctx.getImageData(0,0,W,H); let gray=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)gray[i]=(0.299*d.data[i*4]+0.587*d.data[i*4+1]+0.114*d.data[i*4+2])/255;
+  if(S.shp>0){const bl=boxBlur(gray),amt=S.shp/100*1.4;for(let i=0;i<W*H;i++)gray[i]=gray[i]+(gray[i]-bl[i])*amt;}
+  for(let i=0;i<W*H;i++)gray[i]=toneCurve(gray[i]); quantizeAndDraw(gray);
+}
+function boxBlur(src){const out=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,n=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H){s+=src[yy*W+xx];n++;}}out[y*W+x]=s/n;}return out;}
+
+// 정지 상태에서도 실시간 미리보기: 영상 로드돼 있으면 매 프레임 처리
+function videoLoop(){if(mode==='video'&&vid.readyState>=2&&!capturing)processVideoFrame();requestAnimationFrame(videoLoop);}
+videoLoop();
+
+//================= draw =================
+function renderDrawGrid(){const img=bctx.createImageData(W,H);for(let i=0;i<W*H;i++){const c=Math.round(drawState[i]);img.data[i*4]=c;img.data[i*4+1]=c;img.data[i*4+2]=c;img.data[i*4+3]=255;}bctx.putImageData(img,0,0);renderView();}
+let painting=false,tool='pen',brushVal=255,brushSz=1;
+function paintAt(ev){const r=view.getBoundingClientRect();const px=Math.floor((ev.clientX-r.left)/r.width*W),py=Math.floor((ev.clientY-r.top)/r.height*H);
+  const val=tool==='erase'?0:brushVal,rad=brushSz-1;
+  for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){const xx=px+dx,yy=py+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H)drawState[yy*W+xx]=val;}renderDrawGrid();}
+view.addEventListener('mousedown',e=>{if(mode!=='draw')return;painting=true;paintAt(e);});
+view.addEventListener('mousemove',e=>{if(mode==='draw'&&painting)paintAt(e);});
+window.addEventListener('mouseup',()=>painting=false);
+view.addEventListener('touchstart',e=>{if(mode!=='draw')return;e.preventDefault();paintAt(e.touches[0]);},{passive:false});
+view.addEventListener('touchmove',e=>{if(mode!=='draw')return;e.preventDefault();paintAt(e.touches[0]);},{passive:false});
+
+//================= fonts =================
+const FONTS=[
+ {n:'System',f:'-apple-system,system-ui,sans-serif'},
+ {n:'Arial',f:'Arial,Helvetica,sans-serif'},
+ {n:'Arial Black',f:'"Arial Black",Gadget,sans-serif'},
+ {n:'Impact',f:'Impact,Charcoal,sans-serif'},
+ {n:'Verdana',f:'Verdana,Geneva,sans-serif'},
+ {n:'Tahoma',f:'Tahoma,Geneva,sans-serif'},
+ {n:'Trebuchet',f:'"Trebuchet MS",sans-serif'},
+ {n:'Georgia',f:'Georgia,serif'},
+ {n:'Times',f:'"Times New Roman",serif'},
+ {n:'Courier',f:'"Courier New",monospace'},
+ {n:'Mono',f:'ui-monospace,Menlo,Consolas,monospace'},
+];
+let selectedFont=FONTS[0].f, selectedFontIdx=0;
+function buildFontList(){
+  const box=document.getElementById('fontList'); box.innerHTML='';
+  const sample=(document.getElementById('txtIn').value||'WELCOME').toUpperCase().slice(0,14)||'WELCOME';
+  FONTS.forEach((ft,i)=>{const it=document.createElement('div');it.className='fontitem'+(i===selectedFontIdx?' sel':'');
+    it.innerHTML='<span class="sample" style="font-family:'+ft.f+'">'+sample+'</span><span class="name">'+ft.n+'</span>';
+    it.onclick=()=>{selectedFont=ft.f;selectedFontIdx=i;buildFontList();if(mode==='draw')renderTextToGrid();};box.appendChild(it);});
+}
+// 텍스트 -> 그레이 배열(H tall)
+function renderMessageToArray(msg,font,size){
+  const c=document.createElement('canvas'),cx=c.getContext('2d',{willReadFrequently:true});
+  c.width=2400;c.height=H;cx.fillStyle='#fff';cx.font='700 '+size+'px '+font;cx.textBaseline='middle';cx.textAlign='left';
+  cx.fillText(msg,2,H/2+1);const tw=Math.min(2400,Math.ceil(cx.measureText(msg).width)+6);
+  const d=cx.getImageData(0,0,c.width,H).data,out=new Float32Array(H*tw);
+  for(let y=0;y<H;y++)for(let x=0;x<tw;x++)out[y*tw+x]=d[(y*c.width+x)*4+3]>80?1:0;
+  return {data:out,w:tw};
+}
+function renderTextToGrid(offsetX){
+  const text=(document.getElementById('txtIn').value||'').toUpperCase();
+  const sz=+document.getElementById('txtSz').value;
+  const m=renderMessageToArray(text,selectedFont,sz);
+  drawState.fill(0);
+  const startX=offsetX!==undefined?offsetX:Math.round(+document.getElementById('txtX').value - m.w/2);
+  for(let y=0;y<H;y++)for(let x=0;x<m.w;x++){if(m.data[y*m.w+x]){const gx=startX+x;if(gx>=0&&gx<W)drawState[y*W+gx]=255;}}
+  renderDrawGrid(); return m.w;
+}
+let scrollState=null;
+function startScroll(){stopAllLoops();const tw=renderTextToGrid(W);let off=W;const sp=+document.getElementById('scrSp').value;
+  (function step(){off-=sp;if(off<-tw)off=W;renderTextToGrid(off);scrollState=requestAnimationFrame(step);})();}
+
+//================= animation generators =================
+function rnd(s){const r=Math.sin(s)*43758.5453;return r-Math.floor(r);}
+const GENERATORS={
+ firework:{kw:['폭죽','firework','불꽃','폭발','explos','터지'],desc:'중앙에서 좌우로 퍼지는 폭죽',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const per=60/p.speed,ph=(t%per)/per,cx=W/2,reach=W/2*ph;
+   for(let x=0;x<W;x++){const e=Math.abs(Math.abs(x-cx)-reach);let b=Math.max(0,1-e/(6/p.density))*(1-ph*0.6);
+    for(let y=0;y<H;y++){const vf=1-Math.abs(y-H/2)/(H/2)*0.5;g[y*W+x]=Math.min(1,b*vf);}}return g;}},
+ equalizer:{kw:['이퀄','equal','audio','오디오','스펙트럼','spectrum','막대','vu','음악','music'],desc:'오디오 이퀄라이저 막대',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const bars=Math.round(22*p.density),bw=W/bars;
+   for(let bi=0;bi<bars;bi++){const h=(Math.sin(t*0.08*p.speed+bi*0.9)*0.5+0.5)*0.7+(Math.sin(t*0.21*p.speed+bi*2.3)*0.5+0.5)*0.3;const ph=Math.round(h*H);
+    for(let x=Math.floor(bi*bw);x<Math.floor((bi+1)*bw)-1&&x<W;x++)for(let y=0;y<ph;y++)g[(H-1-y)*W+x]=0.4+0.6*(y/H);}return g;}},
+ pacman:{kw:['팩맨','pacman','pac-man','pac man'],desc:'팩맨이 도트를 먹는 그래픽',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const cy=Math.floor(H/2);for(let x=6;x<W;x+=8)g[cy*W+x]=0.6;
+   const px=(t*0.9*p.speed)%(W+24)-12,r=7,mouth=Math.abs(Math.sin(t*0.25))*0.9;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x-px,dy=y-cy,d=Math.hypot(dx,dy);if(d<r){if(Math.abs(Math.atan2(dy,dx))<mouth)continue;g[y*W+x]=1;}if(x<px-r)g[y*W+x]=0;}return g;}},
+ domino:{kw:['도미노','domino','넘어','쓰러'],desc:'순차적으로 넘어지는 도미노',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const n=24,bw=W/n,front=(t*0.5*p.speed)%(n+6);
+   for(let i=0;i<n;i++){const cx=Math.floor(i*bw+bw/2),fall=Math.min(1,Math.max(0,front-i)),ang=fall*Math.PI/2*0.9,len=H-2;
+    for(let s=0;s<len;s++){const x=Math.round(cx+Math.sin(ang)*s),y=Math.round(H-1-Math.cos(ang)*s);if(x>=0&&x<W&&y>=0&&y<H)g[y*W+x]=1;}}return g;}},
+ knight:{kw:['스캔','knight','나이트','스윕','sweep','왕복','라이더'],desc:'좌우 왕복 스캐너 스윕',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const pos=(Math.sin(t*0.05*p.speed)*0.5+0.5)*(W-1);
+   for(let x=0;x<W;x++){const b=Math.max(0,1-Math.abs(x-pos)/(14/p.density));for(let y=0;y<H;y++)g[y*W+x]=b;}return g;}},
+ wave:{kw:['웨이브','wave','파도','물결','sine','진동'],desc:'사인파 물결',
+  fn:(t,p)=>{const g=new Float32Array(W*H);for(let x=0;x<W;x++){const yy=H/2+Math.sin(x*0.12-t*0.12*p.speed)*(H/2.5);
+   for(let y=0;y<H;y++)g[y*W+x]=Math.max(0,1-Math.abs(y-yy)/(2.5/p.density));}return g;}},
+ sparkle:{kw:['반짝','sparkle','star','별','glitter','입자','윙크'],desc:'반짝이는 별 입자',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const n=Math.round(40*p.density);
+   for(let i=0;i<n;i++){const s=i*97.13,x=Math.floor(rnd(s)*W),y=Math.floor(rnd(s*1.7)*H);g[y*W+x]=Math.max(0,Math.sin(t*0.1*p.speed+s));}return g;}},
+ comet:{kw:['혜성','comet','꼬리','trail','유성'],desc:'꼬리를 끄는 혜성',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const px=(t*1.2*p.speed)%(W+40)-20,cy=H/2;
+   for(let x=0;x<W;x++)for(let y=0;y<H;y++){const dx=px-x,dy=Math.abs(y-cy);if(dx>=0&&dx<=40)g[y*W+x]=Math.max(g[y*W+x],Math.max(0,1-dx/30)*Math.max(0,1-dy/2.5));}return g;}},
+ breathe:{kw:['호흡','breathe','숨','펄스','pulse','명멸','은은'],desc:'전체가 부드럽게 호흡',
+  fn:(t,p)=>{const g=new Float32Array(W*H);g.fill(Math.sin(t*0.06*p.speed)*0.5+0.5);return g;}},
+ rings:{kw:['링','ring','파동','ripple','동심원','원형','확산','퍼져'],desc:'중심에서 퍼지는 동심원 파동',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const cx=W/2,cy=H/2,sp=t*0.18*p.speed;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-cx,(y-cy)*5);g[y*W+x]=Math.pow(Math.cos(d*0.18-sp)*0.5+0.5,3/p.density);}return g;}},
+ rain:{kw:['비','rain','빗','떨어','falling','drop','낙하','폭우'],desc:'위에서 떨어지는 비',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const n=Math.round(W*0.5*p.density);
+   for(let i=0;i<n;i++){const s=i*131.7,x=Math.floor(rnd(s)*W),sp=0.3+rnd(s*3.1)*0.5,y=Math.floor((t*sp*p.speed+rnd(s*7)*H)%(H+3));
+    for(let l=0;l<3;l++){const yy=y-l;if(yy>=0&&yy<H)g[yy*W+x]=Math.max(g[yy*W+x],1-l*0.35);}}return g;}},
+ spiral:{kw:['나선','spiral','소용돌이','swirl','회전','rotate','돌아','vortex'],desc:'회전하는 나선/소용돌이',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const cx=W/2,cy=H/2;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=Math.atan2(y-cy,(x-cx)*0.12),d=Math.hypot((x-cx)*0.12,y-cy);g[y*W+x]=Math.pow(Math.cos(a*3-d*0.5-t*0.1*p.speed)*0.5+0.5,2.5/p.density);}return g;}},
+ snake:{kw:['뱀','snake','지렁이','서펀','구불'],desc:'화면을 누비는 뱀',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const len=Math.round(20*p.density),head=t*0.8*p.speed;
+   for(let s=0;s<len;s++){const tt=head-s,x=Math.floor((Math.sin(tt*0.05)*0.5+0.5)*(W-1)),y=Math.floor((Math.sin(tt*0.13)*0.5+0.5)*(H-1));if(x>=0&&x<W&&y>=0&&y<H)g[y*W+x]=Math.max(g[y*W+x],1-s/len);}return g;}},
+ heart:{kw:['하트','heart','사랑','love'],desc:'두근거리는 하트',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const beat=1+Math.sin(t*0.18*p.speed)*0.12,cx=W/2,cy=H/2,sc=H*0.45*beat;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-cx)/sc*1.1,ny=-(y-cy)/sc,f=Math.pow(nx*nx+ny*ny-1,3)-nx*nx*ny*ny*ny;if(f<=0)g[y*W+x]=0.7+0.3*beat;}return g;}},
+ arrow:{kw:['화살','arrow','쉐브론','chevron','진행방향','흐름'],desc:'흐르는 화살표/쉐브론',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const dir=p.dir||1,sp=t*0.6*p.speed*dir,gap=12/p.density,cy=H/2;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ph=(((x-Math.abs(y-cy)*1.2-sp)%gap)+gap)%gap;g[y*W+x]=ph<gap*0.4?1:0;}return g;}},
+ fill:{kw:['채우','fill','와이프','wipe','쓸','로딩','loading','진행바','progress'],desc:'좌→우 채움 와이프',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const dir=p.dir||1,pos=(t*1.3*p.speed)%(W+20);
+   for(let x=0;x<W;x++){const xx=dir>0?x:(W-1-x);let on=0;if(xx<pos-3)on=1;else if(xx<pos)on=0.5;for(let y=0;y<H;y++)g[y*W+xx]=on;}return g;}},
+ checker:{kw:['체커','checker','체크','격자','바둑','체스'],desc:'움직이는 체커보드',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const sz=Math.max(2,Math.round(4/p.density)),off=Math.floor(t*0.3*p.speed);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++)g[y*W+x]=((((x+off)/sz)|0)+(((y)/sz)|0))%2?1:0;return g;}},
+ plasma:{kw:['플라즈마','plasma','그라데','유기','organic','뉴럴','블롭'],desc:'유기적 플라즈마 필드',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const tt=t*0.05*p.speed;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=Math.sin(x*0.1+tt)+Math.sin(y*0.4+tt*1.3)+Math.sin((x+y)*0.08+tt*0.7)+Math.sin(Math.hypot(x-W/2,(y-H/2)*4)*0.05-tt);g[y*W+x]=Math.pow((v+4)/8,2.2/p.density);}return g;}},
+ strobe:{kw:['스트로브','strobe','깜빡','blink','점멸','플래시','flash'],desc:'전체 점멸 스트로브',
+  fn:(t,p)=>{const g=new Float32Array(W*H);g.fill((Math.floor(t*0.2*p.speed)%2)?1:0.05);return g;}},
+ twinkle:{kw:['노이즈','noise','지글','static','tv','난수','글리치','glitch'],desc:'TV 노이즈 / 지글거림',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const fr=Math.floor(t*0.5*p.speed);for(let i=0;i<W*H;i++)g[i]=rnd(i*12.99+fr*78.23);return g;}},
+ centerbar:{kw:['중앙','center','가운데','벌어','split','양쪽'],desc:'중앙에서 양쪽으로 벌어지는 바',
+  fn:(t,p)=>{const g=new Float32Array(W*H);const cx=W/2,reach=(Math.sin(t*0.06*p.speed)*0.5+0.5)*(W/2);
+   for(let x=0;x<W;x++){const on=Math.abs(x-cx)<reach?1:0;for(let y=0;y<H;y++)g[y*W+x]=on;}return g;}},
+ prompttext:{kw:[],desc:'프롬프트 텍스트 스크롤',
+  fn:(t,p)=>{const g=new Float32Array(W*H);if(!textArr)return g;const tw=textArr.w;
+   let off=Math.floor(W-((t*p.speed*1.6)%(tw+W)));
+   for(let y=0;y<H;y++)for(let x=0;x<tw;x++)if(textArr.data[y*tw+x]){const gx=off+x;if(gx>=0&&gx<W)g[y*W+gx]=1;}return g;}},
+};
+const PRESETS=[['좌우로 퍼지는 폭죽','firework'],['오디오 이퀄라이저','equalizer'],['팩맨','pacman'],['도미노','domino'],['나이트라이더','knight'],['물결 웨이브','wave'],['동심원 파동','rings'],['떨어지는 비','rain'],['나선 소용돌이','spiral'],['하트','heart'],['화살표 흐름','arrow'],['플라즈마','plasma'],['반짝이는 별','sparkle'],['혜성 꼬리','comet']];
+
+let textArr=null, promptMods={speedMul:1,densMul:1,dir:1,msg:null};
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const CREATIVE=['firework','rings','wave','sparkle','comet','spiral','rain','plasma','knight','equalizer','snake','arrow','checker','centerbar'];
+function parsePrompt(raw){
+  const p=raw.toLowerCase(); let speedMul=1,densMul=1,dir=1,msg=null;
+  if(/빠르|fast|quick|급|쾌속/.test(p))speedMul=1.8; if(/느리|천천|slow|서서히|잔잔/.test(p))speedMul=0.55;
+  if(/많|촘촘|dense|빽빽|진하|강하/.test(p))densMul=1.6; if(/적|드문|sparse|성기|연하|약하/.test(p))densMul=0.6;
+  if(/왼|left|좌측|좌로/.test(p))dir=-1; if(/오른|right|우측|우로/.test(p))dir=1;
+  const q=raw.match(/["“'']([A-Za-z0-9 ]{1,30})["”'']/);
+  if(q)msg=q[1].trim();
+  else if(/텍스트|글자|문구|메시지|text|message|단어/.test(p)){const m=raw.match(/[A-Za-z0-9]{2,30}/);if(m)msg=m[0];}
+  if(msg)return{key:'prompttext',mods:{speedMul,densMul,dir,msg}};
+  for(const k in GENERATORS){if(GENERATORS[k].kw.some(w=>w&&p.includes(w.toLowerCase())))return{key:k,mods:{speedMul,densMul,dir,msg}};}
+  const h=hashStr(raw.trim()||'welcome'),key=CREATIVE[h%CREATIVE.length];
+  speedMul*=0.7+((h>>4)&7)/7*1.2; densMul*=0.7+((h>>8)&7)/7*1.2; dir=((h>>12)&1)?1:-1;
+  return{key,mods:{speedMul,densMul,dir,msg:null},seeded:true};
+}
+function animParams(){const s=+document.getElementById('aSp').value/100,d=+document.getElementById('aDn').value/100,b=+document.getElementById('aBr').value/100;
+  return{speed:s*promptMods.speedMul,density:Math.max(0.2,d*promptMods.densMul),bright:b,dir:promptMods.dir};}
+let animLoop=null,animKey='firework',animT=0;
+function startAnim(){
+  stopAllLoops();
+  const raw=document.getElementById('promptIn').value, parsed=parsePrompt(raw);
+  animKey=parsed.key; promptMods=parsed.mods;
+  if(animKey==='prompttext'&&promptMods.msg)textArr=renderMessageToArray(promptMods.msg.toUpperCase(),selectedFont,14);
+  const gdef=GENERATORS[animKey];
+  document.getElementById('animDesc').textContent=(parsed.seeded?'자유 해석 → ':'▸ ')+(gdef?gdef.desc:'')+(promptMods.msg?(' ("'+promptMods.msg+'")'):'');
+  animT=0;
+  (function step(){const pr=animParams();let arr=GENERATORS[animKey].fn(animT,pr);for(let i=0;i<arr.length;i++)arr[i]*=pr.bright;quantizeAndDraw(arr);animT++;animLoop=requestAnimationFrame(step);})();
+}
+function stopAllLoops(){if(animLoop){cancelAnimationFrame(animLoop);animLoop=null;}if(scrollState){cancelAnimationFrame(scrollState);scrollState=null;}}
+
+//================= UI wiring =================
+function bindRange(id,vid,fmt,cb){const el=document.getElementById(id),out=document.getElementById(vid);const u=()=>{out.textContent=fmt(el.value);cb(el.value);};el.addEventListener('input',u);u();}
+const ping=()=>{if(mode==='video'&&vid.readyState>=2&&vid.paused)processVideoFrame();}; // 정지 중에도 즉시 반영
+bindRange('voff','voffV',v=>v+'%',v=>{S.voff=+v;ping();});
+bindRange('bri','briV',v=>v,v=>{S.bri=+v;ping();});
+bindRange('con','conV',v=>(v/100).toFixed(2),v=>{S.con=+v/100;ping();});
+bindRange('gam','gamV',v=>(v/100).toFixed(2),v=>{S.gam=+v/100;ping();});
+bindRange('shp','shpV',v=>v,v=>{S.shp=+v;ping();});
+bindRange('lvl','lvlV',v=>v,v=>{S.levels=+v;document.getElementById('metaLevels').textContent='레벨: '+v;ping();});
+bindRange('th','thV',v=>v+'%',v=>{S.thresh=+v/100;ping();});
+bindRange('scale','scaleV',v=>v+'×',v=>{scale=+v;resizeView();renderView();});
+bindRange('brushVal','brushV',v=>v,v=>brushVal=+v);
+bindRange('brushSz','brushSzV',v=>v,v=>brushSz=+v);
+bindRange('txtSz','txtSzV',v=>v,()=>{if(mode==='draw'&&!scrollState)renderTextToGrid();});
+bindRange('txtX','txtXV',v=>v,()=>{if(mode==='draw'&&!scrollState)renderTextToGrid();});
+bindRange('scrSp','scrSpV',v=>v,()=>{});
+bindRange('aSp','aSpV',v=>(v/100).toFixed(2),()=>{});
+bindRange('aDn','aDnV',v=>(v/100).toFixed(2),()=>{});
+bindRange('aBr','aBrV',v=>(v/100).toFixed(2),()=>{});
+bindRange('seqLen','seqLenV',v=>v+'s',()=>{});
+bindRange('fps','fpsV',v=>v,()=>{});
+
+document.getElementById('quant').addEventListener('change',e=>{S.quant=e.target.value;
+  document.getElementById('levelsCtl').classList.toggle('hide',!(S.quant==='levels'||S.quant==='bayer'||S.quant==='floyd'));
+  document.getElementById('threshCtl').classList.toggle('hide',S.quant!=='threshold');
+  document.getElementById('metaLevels').textContent=S.quant==='smooth'?'레벨: 256':S.quant==='threshold'?'레벨: 2':'레벨: '+S.levels;ping();});
+
+function segGroup(id,attr,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(b.dataset[attr]);}));}
+segGroup('fitSeg','fit',v=>{S.fit=v;ping();});
+segGroup('invSeg','inv',v=>{S.inv=+v;ping();});
+segGroup('dotSeg','dot',v=>{dotMode=+v;renderView();});
+segGroup('toolSeg','tool',v=>tool=v);
+
+function setGridHeight(h){H=h;buf.height=H;tmp.height=H;drawState=new Float32Array(W*H);resizeView();
+  document.getElementById('ledLabel').textContent='LED OUTPUT · 176 × '+H;
+  if(mode==='draw')renderDrawGrid();else if(mode==='anim')startAnim();else{bctx.clearRect(0,0,W,H);renderView();ping();}}
+document.getElementById('gridH').addEventListener('change',e=>setGridHeight(+e.target.value));
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');mode=t.dataset.mode;stopAllLoops();
+  document.getElementById('panel-video').classList.toggle('hide',mode!=='video');
+  document.getElementById('panel-draw').classList.toggle('hide',mode!=='draw');
+  document.getElementById('panel-anim').classList.toggle('hide',mode!=='anim');
+  document.getElementById('srcBox').classList.toggle('hide',mode!=='video');
+  document.getElementById('metaMode').textContent='모드: '+(mode==='video'?'영상 변환':mode==='draw'?'그리기·텍스트':'프롬프트 애니메이션');
+  if(mode==='draw'){buildFontList();renderDrawGrid();}
+  if(mode==='anim')startAnim();
+}));
+
+// file
+const drop=document.getElementById('drop'),file=document.getElementById('file');
+drop.addEventListener('click',()=>file.click());
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.style.borderColor='var(--accent)';}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.style.borderColor='';}));
+drop.addEventListener('drop',ev=>{if(ev.dataTransfer.files[0])loadVideo(ev.dataTransfer.files[0]);});
+file.addEventListener('change',e=>{if(e.target.files[0])loadVideo(e.target.files[0]);});
+function loadVideo(f){vid.src=URL.createObjectURL(f);vid.onloadeddata=()=>{vid.play();['playBtn','pauseBtn','recBtn','seqVidBtn'].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById('metaFps').textContent=vid.videoWidth+'×'+vid.videoHeight+' → 176×'+H;toast('영상 로드 · '+f.name);};}
+document.getElementById('playBtn').onclick=()=>vid.play();
+document.getElementById('pauseBtn').onclick=()=>vid.pause();
+
+// draw buttons
+document.getElementById('clearBtn').onclick=()=>{stopAllLoops();drawState.fill(0);renderDrawGrid();};
+document.getElementById('txtRender').onclick=()=>{stopAllLoops();renderTextToGrid();};
+document.getElementById('txtScroll').onclick=startScroll;
+document.getElementById('txtStop').onclick=()=>stopAllLoops();
+document.getElementById('txtIn').addEventListener('input',()=>{if(mode==='draw'){buildFontList();if(!scrollState)renderTextToGrid();}});
+
+// anim buttons
+const chips=document.getElementById('presetChips');
+PRESETS.forEach(([label])=>{const c=document.createElement('div');c.className='chip';c.textContent=label;c.onclick=()=>{document.getElementById('promptIn').value=label;startAnim();};chips.appendChild(c);});
+document.getElementById('genBtn').onclick=startAnim;
+document.getElementById('animStop').onclick=stopAllLoops;
+document.getElementById('promptIn').addEventListener('keydown',e=>{if(e.key==='Enter')startAnim();});
+
+//================= export =================
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const seekTo=t=>new Promise(res=>{const h=()=>{vid.removeEventListener('seeked',h);res();};vid.addEventListener('seeked',h);vid.currentTime=t;});
+const toBlobP=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+function downloadBlob(name,blob){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
+function snapshot(){const a=document.createElement('a');a.download='welcomani_'+Date.now()+'.png';a.href=view.toDataURL('image/png');a.click();toast('PNG 저장됨');}
+function frameJSON(){const d=bctx.getImageData(0,0,W,H).data,arr=[];for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++)row.push(d[(y*W+x)*4]);arr.push(row);}
+  downloadBlob('welcomani_frame.json',new Blob([JSON.stringify({width:W,height:H,data:arr})],{type:'application/json'}));toast('프레임 JSON 저장됨');}
+['snapBtn','snapBtn2','snapBtn3'].forEach(id=>document.getElementById(id).onclick=snapshot);
+['jsonBtn','jsonBtn2'].forEach(id=>document.getElementById(id).onclick=frameJSON);
+
+// one-shot MP4 (영상은 처음→끝 1회 자동 녹화, 정지버튼 없음)
+let recExt='webm';
+function pickMime(){const c=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'];for(const m of c)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return 'video/webm';}
+let exporting=false;
+async function exportMP4(){
+  if(exporting)return; const mime=pickMime();recExt=mime.includes('mp4')?'mp4':'webm';
+  if(mode==='video'&&!vid.duration){toast('영상을 먼저 불러와');return;}
+  exporting=true; document.querySelectorAll('[id^=recBtn]').forEach(b=>{b.disabled=true;b.innerHTML='<span class="rec-dot"></span>녹화 중…';});
+  const stream=view.captureStream(30); let chunks=[];
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000});
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const stopped=new Promise(res=>rec.onstop=res);
+  rec.start(100);
+  if(mode==='video'){
+    const wasLoop=vid.loop; vid.loop=false; vid.pause(); vid.currentTime=0; await wait(150); vid.play();
+    await new Promise(res=>{const h=()=>{vid.removeEventListener('ended',h);res();};vid.addEventListener('ended',h);});
+    await wait(120); rec.stop(); vid.loop=wasLoop;
+  }else if(mode==='anim'){
+    const secs=+document.getElementById('seqLen').value; startAnim(); await wait(secs*1000); rec.stop();
+  }else{ await wait(5000); rec.stop(); }
+  await stopped;
+  const blob=new Blob(chunks,{type:recExt==='mp4'?'video/mp4':'video/webm'});
+  downloadBlob('welcomani_'+Date.now()+'.'+recExt,blob);
+  exporting=false;
+  document.querySelectorAll('#recBtn').forEach(b=>b.innerHTML='⤓ 전체 1회 MP4 내보내기');
+  const r2=document.getElementById('recBtn2');if(r2)r2.innerHTML='⤓ MP4 내보내기 (5초)';
+  const r3=document.getElementById('recBtn3');if(r3)r3.innerHTML='⤓ MP4 내보내기';
+  document.querySelectorAll('[id^=recBtn]').forEach(b=>b.disabled=false);
+  if(mode==='video'&&vid.duration)document.getElementById('recBtn').disabled=false;
+  toast(recExt.toUpperCase()+' 저장됨'+(recExt==='webm'?' · AE/프리미어는 PNG 시퀀스 권장':''));
+}
+['recBtn','recBtn2','recBtn3'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=exportMP4;});
+
+// ZIP (store) for PNG sequence
+const crcTable=(()=>{let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){const enc=new TextEncoder(),u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+  const local=[],central=[];let off=0;
+  files.forEach(f=>{const name=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new Uint8Array([].concat([0x50,0x4b,0x03,0x04],u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(name.length),u16(0)));
+    local.push(lh,name,f.data);
+    const ch=new Uint8Array([].concat([0x50,0x4b,0x01,0x02],u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)));
+    central.push(ch,name);off+=lh.length+name.length+sz;});
+  const cs=central.reduce((a,b)=>a+b.length,0);
+  const eocd=new Uint8Array([].concat([0x50,0x4b,0x05,0x06],u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0)));
+  return new Blob([...local,...central,eocd],{type:'application/zip'});}
+async function frameBytes(name){const b=await toBlobP(view);return{name,data:new Uint8Array(await b.arrayBuffer())};}
+
+async function exportVideoSeq(){
+  if(!vid.duration){toast('영상을 먼저 불러와');return;}
+  capturing=true; const fps=+document.getElementById('fps').value,wasPlaying=!vid.paused; vid.pause();
+  const n=Math.floor(vid.duration*fps),frames=[];
+  for(let i=0;i<n;i++){await seekTo(i/fps);processVideoFrame();frames.push(await frameBytes('frame_'+String(i+1).padStart(4,'0')+'.png'));if(i%6===0)toast('캡처 '+(i+1)+'/'+n);}
+  downloadBlob('welcomani_seq_'+fps+'fps.zip',makeZip(frames)); capturing=false; if(wasPlaying)vid.play();
+  toast(n+'프레임 PNG 시퀀스(ZIP) 저장됨');
+}
+document.getElementById('seqVidBtn').onclick=exportVideoSeq;
+
+async function exportAnimSeq(){
+  const secs=+document.getElementById('seqLen').value,fps=30,n=secs*fps,p=animParams(),frames=[];
+  for(let f=0;f<n;f++){let g=GENERATORS[animKey].fn(f,p);for(let i=0;i<g.length;i++)g[i]*=p.bright;quantizeAndDraw(g);frames.push(await frameBytes('frame_'+String(f+1).padStart(4,'0')+'.png'));if(f%10===0)toast('렌더 '+(f+1)+'/'+n);}
+  downloadBlob('welcomani_'+animKey+'_'+fps+'fps.zip',makeZip(frames));toast(n+'프레임 PNG 시퀀스(ZIP) 저장됨');
+}
+document.getElementById('seqPngBtn').onclick=exportAnimSeq;
+
+document.getElementById('seqBtn').onclick=()=>{
+  const secs=+document.getElementById('seqLen').value,fps=30,n=secs*fps,p=animParams(),seq=[];
+  for(let f=0;f<n;f++){let g=GENERATORS[animKey].fn(f,p);const L=S.levels,fr=[];
+    for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++){let v=g[y*W+x]*p.bright;v=v<0?0:v>1?1:v;
+      let q=S.quant==='threshold'?(v>=S.thresh?255:0):S.quant==='smooth'?Math.round(v*255):Math.round(Math.round(v*(L-1))/(L-1)*255);row.push(q);}fr.push(row);}seq.push(fr);}
+  downloadBlob('welcomani_seq_'+animKey+'.json',new Blob([JSON.stringify({width:W,height:H,fps,frames:seq.length,animation:animKey,data:seq})],{type:'application/json'}));
+  toast(n+'프레임 데이터 JSON 저장됨');
+};
+
+// boot
+buildFontList(); renderView();
+</script>
+</body>
+</html>
